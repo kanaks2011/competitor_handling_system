@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title th:text="${report.title}">Weekly Report</title>
+</head>
+<body style="font-family: Arial, sans-serif; line-height: 1.5; color: #111827; margin: 0; padding: 0; background: #f8fafc;">
+  <div style="max-width: 760px; margin: 0 auto; padding: 24px;">
+    <div style="background: #111827; color: #fff; border-radius: 12px; padding: 24px; margin-bottom: 20px;">
+      <h1 style="margin: 0 0 8px; font-size: 24px;" th:text="${report.title}">Weekly Intelligence Report</h1>
+      <p style="margin: 0; color: #cbd5e1;" th:text="${report.periodLabel}">Period</p>
+      <p style="margin: 8px 0 0; color: #94a3b8; font-size: 13px;">
+        Generated <span th:text="${report.generatedAtLabel}">now</span>
+      </p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px;">
+      <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px;">
+        <div style="color: #64748b; font-size: 12px;">Total events</div>
+        <div style="font-size: 28px; font-weight: 700;" th:text="${report.totalEvents}">0</div>
+      </div>
+      <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px;">
+        <div style="color: #64748b; font-size: 12px;">High urgency</div>
+        <div style="font-size: 28px; font-weight: 700; color: #dc2626;" th:text="${report.highUrgencyEvents}">0</div>
+      </div>
+      <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px;">
+        <div style="color: #64748b; font-size: 12px;">Competitors</div>
+        <div style="font-size: 28px; font-weight: 700;" th:text="${report.competitorCount}">0</div>
+      </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(report.competitorSections)}" style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; color: #64748b;">
+      No competitor intelligence events were recorded during this period.
+    </div>
+
+    <div th:each="section : ${report.competitorSections}" style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h2 style="margin: 0; font-size: 18px;" th:text="${section.competitorName}">Competitor</h2>
+        <span th:if="${section.highestUrgency != null}"
+              th:text="${section.highestUrgency.name()}"
+              style="background: #fee2e2; color: #991b1b; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;">
+          HIGH
+        </span>
+      </div>
+      <p style="margin: 0 0 16px; color: #64748b; font-size: 14px;">
+        <span th:text="${section.eventCount}">0</span> event(s) this week
+      </p>
+
+      <div th:each="event : ${section.events}" style="border-top: 1px solid #e2e8f0; padding-top: 12px; margin-top: 12px;">
+        <div style="display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px;">
+          <strong th:text="${event.changeType != null ? event.changeType : 'Competitor event'}">Change</strong>
+          <span th:if="${event.urgencyLevel != null}" th:text="${event.urgencyLevel.name()}" style="font-size: 12px; color: #64748b;"></span>
+        </div>
+        <p style="margin: 0 0 8px; color: #334155;" th:text="${event.mainMessage != null ? event.mainMessage : '—'}">Message</p>
+        <p style="margin: 0 0 8px; color: #64748b; font-size: 13px;">
+          <span th:text="${event.sourceType}">WEBSITE</span>
+          · <span th:text="${event.sourceUrl}">url</span>
+        </p>
+        <a th:href="${report.frontendBaseUrl + '/events/' + event.eventId}"
+           style="color: #4f46e5; font-size: 13px; font-weight: 600; text-decoration: none;">
+          View event in app →
+        </a>
+      </div>
+    </div>
+
+    <p style="text-align: center; color: #94a3b8; font-size: 12px; margin-top: 24px;">
+      AI Competitor Intelligence Platform
+    </p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,35 @@
+# Optional mail profile — credentials in mail.env
+
+spring:
+  mail:
+    host: ${MAIL_HOST:smtp.office365.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    default-encoding: UTF-8
+    properties:
+      mail:
+        transport:
+          protocol: smtp
+        smtp:
+          auth: true
+          ssl:
+            enable: ${MAIL_SSL:false}
+          starttls:
+            enable: ${MAIL_STARTTLS:true}
+            required: ${MAIL_STARTTLS:true}
+          connectiontimeout: ${MAIL_CONNECTION_TIMEOUT:5000}
+          timeout: ${MAIL_TIMEOUT:5000}
+          writetimeout: ${MAIL_WRITE_TIMEOUT:5000}
+
+app:
+  mail:
+    enabled: ${MAIL_ENABLED:true}
+    provider: ${MAIL_PROVIDER:smtp}
+    from: ${MAIL_FROM:${spring.mail.username}}
+    from-name: ${MAIL_FROM_NAME:AI Competitor Intelligence}
+    alert-recipients: ${MAIL_ALERT_RECIPIENTS:}
+    weekly-report-recipients: ${MAIL_WEEKLY_REPORT_RECIPIENTS:}
+    brevo-api-key: ${BREVO_API_KEY:}
+    smtp-host: ${MAIL_HOST:smtp.office365.com}
+    smtp-port: ${MAIL_PORT:587}
