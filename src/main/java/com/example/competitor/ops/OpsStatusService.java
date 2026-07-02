@@ -2,9 +2,7 @@ package com.example.competitor.ops;
 
 import com.example.competitor.alert.AlertRepository;
 import com.example.competitor.change.DetectedChangeRepository;
-import com.example.competitor.config.AiProperties;
 import com.example.competitor.config.FirecrawlProperties;
-import com.example.competitor.config.GeminiProperties;
 import com.example.competitor.config.MailProperties;
 import com.example.competitor.config.OpenAiProperties;
 import com.example.competitor.event.AnalysisStatus;
@@ -39,9 +37,7 @@ public class OpsStatusService {
     private final CrawlLogRepository crawlLogRepository;
     private final SchedulerService schedulerService;
     private final MailProperties mailProperties;
-    private final AiProperties aiProperties;
     private final OpenAiProperties openAiProperties;
-    private final GeminiProperties geminiProperties;
     private final FirecrawlProperties firecrawlProperties;
 
     public OpsStatusService(
@@ -53,9 +49,7 @@ public class OpsStatusService {
             CrawlLogRepository crawlLogRepository,
             SchedulerService schedulerService,
             MailProperties mailProperties,
-            AiProperties aiProperties,
             OpenAiProperties openAiProperties,
-            GeminiProperties geminiProperties,
             FirecrawlProperties firecrawlProperties
     ) {
         this.detectedChangeRepository = detectedChangeRepository;
@@ -66,9 +60,7 @@ public class OpsStatusService {
         this.crawlLogRepository = crawlLogRepository;
         this.schedulerService = schedulerService;
         this.mailProperties = mailProperties;
-        this.aiProperties = aiProperties;
         this.openAiProperties = openAiProperties;
-        this.geminiProperties = geminiProperties;
         this.firecrawlProperties = firecrawlProperties;
     }
 
@@ -136,16 +128,10 @@ public class OpsStatusService {
     }
 
     private DependencyInfo buildAiDependency() {
-        if (aiProperties.useOpenAi()) {
-            if (!StringUtils.hasText(openAiProperties.apiKey())) {
-                return DependencyInfo.error("openai", "OPENAI_API_KEY is not configured");
-            }
-            return DependencyInfo.ok("openai", "Provider openai · model " + openAiProperties.model());
+        if (!StringUtils.hasText(openAiProperties.apiKey())) {
+            return DependencyInfo.error("openai", "OPENAI_API_KEY is not configured");
         }
-        if (!StringUtils.hasText(geminiProperties.apiKey())) {
-            return DependencyInfo.error("gemini", "GEMINI_API_KEY is not configured");
-        }
-        return DependencyInfo.ok("gemini", "Provider gemini · model " + geminiProperties.model());
+        return DependencyInfo.ok("openai", "Provider openai · model " + openAiProperties.model());
     }
 
     private DependencyInfo buildFirecrawlDependency() {

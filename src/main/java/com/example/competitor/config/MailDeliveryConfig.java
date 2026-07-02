@@ -20,7 +20,7 @@ public class MailDeliveryConfig {
             BrevoOutboundMailService brevoOutboundMailService
     ) {
         if (mailProperties.useBrevo()) {
-            log.info("Mail delivery: Brevo HTTPS API (port 443) — use when office blocks SMTP");
+            log.info("Mail delivery: Brevo HTTPS API (port 443) — use when blocks SMTP");
             return brevoOutboundMailService;
         }
         log.info("Mail delivery: SMTP {}:{}", mailProperties.smtpHost(), mailProperties.smtpPort());

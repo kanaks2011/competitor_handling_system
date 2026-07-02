@@ -1,11 +1,11 @@
 package com.example.competitor.event;
 
+import com.example.competitor.ai.AiAnalysisResult;
+import com.example.competitor.ai.AiClient;
 import com.example.competitor.change.ChangeStatus;
 import com.example.competitor.change.DetectedChange;
 import com.example.competitor.change.DetectedChangeRepository;
 import com.example.competitor.exception.NotFoundException;
-import com.example.competitor.ai.AiAnalysisResult;
-import com.example.competitor.ai.AiClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
@@ -16,16 +16,16 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 
 @Service
-public class GeminiAnalysisService {
+public class AiAnalysisService {
 
-    private static final Logger log = LoggerFactory.getLogger(GeminiAnalysisService.class);
+    private static final Logger log = LoggerFactory.getLogger(AiAnalysisService.class);
 
     private final DetectedChangeRepository detectedChangeRepository;
     private final CompetitorEventRepository competitorEventRepository;
     private final AiClient aiClient;
     private final ApplicationEventPublisher eventPublisher;
 
-    public GeminiAnalysisService(
+    public AiAnalysisService(
             DetectedChangeRepository detectedChangeRepository,
             CompetitorEventRepository competitorEventRepository,
             AiClient aiClient,
@@ -48,7 +48,7 @@ public class GeminiAnalysisService {
                 .orElseThrow(() -> new NotFoundException("Detected change not found"));
 
         if (change.getChangeStatus() != ChangeStatus.SIGNIFICANT) {
-            throw new IllegalArgumentException("Gemini analysis is only available for significant changes");
+            throw new IllegalArgumentException("AI analysis is only available for significant changes");
         }
 
         CompetitorEvent event = competitorEventRepository.findByDetectedChangeId(detectedChangeId)

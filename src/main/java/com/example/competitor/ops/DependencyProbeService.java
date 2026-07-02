@@ -1,6 +1,5 @@
 package com.example.competitor.ops;
 
-import com.example.competitor.config.AiProperties;
 import com.example.competitor.config.MailProperties;
 import com.example.competitor.config.OpenAiProperties;
 import com.example.competitor.ops.dto.DependencyProbeResult;
@@ -26,25 +25,22 @@ public class DependencyProbeService {
     private static final int PROBE_TIMEOUT_MS = 8_000;
 
     private final MailProperties mailProperties;
-    private final AiProperties aiProperties;
     private final OpenAiProperties openAiProperties;
     private final JavaMailSender javaMailSender;
 
     public DependencyProbeService(
             MailProperties mailProperties,
-            AiProperties aiProperties,
             OpenAiProperties openAiProperties,
             JavaMailSender javaMailSender
     ) {
         this.mailProperties = mailProperties;
-        this.aiProperties = aiProperties;
         this.openAiProperties = openAiProperties;
         this.javaMailSender = javaMailSender;
     }
 
     public OpsProbeResponse probe() {
         List<DependencyProbeResult> results = new ArrayList<>();
-        if (aiProperties.useOpenAi() && StringUtils.hasText(openAiProperties.apiKey())) {
+        if (StringUtils.hasText(openAiProperties.apiKey())) {
             results.add(probeOpenAi());
         }
         if (mailProperties.enabled() && !mailProperties.useBrevo()) {

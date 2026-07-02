@@ -18,20 +18,20 @@ public class CompetitorEventService {
     private final CompetitorEventRepository competitorEventRepository;
     private final CompetitorRepository competitorRepository;
     private final GeneratedResponseRepository generatedResponseRepository;
-    private final GeminiAnalysisService geminiAnalysisService;
+    private final AiAnalysisService aiAnalysisService;
     private final ResponseGenerationService responseGenerationService;
 
     public CompetitorEventService(
             CompetitorEventRepository competitorEventRepository,
             CompetitorRepository competitorRepository,
             GeneratedResponseRepository generatedResponseRepository,
-            GeminiAnalysisService geminiAnalysisService,
+            AiAnalysisService aiAnalysisService,
             ResponseGenerationService responseGenerationService
     ) {
         this.competitorEventRepository = competitorEventRepository;
         this.competitorRepository = competitorRepository;
         this.generatedResponseRepository = generatedResponseRepository;
-        this.geminiAnalysisService = geminiAnalysisService;
+        this.aiAnalysisService = aiAnalysisService;
         this.responseGenerationService = responseGenerationService;
     }
 
@@ -60,7 +60,7 @@ public class CompetitorEventService {
 
     @Transactional
     public CompetitorEventDetailResponse analyzeChange(Long detectedChangeId) {
-        CompetitorEvent event = geminiAnalysisService.analyzeChange(detectedChangeId, true);
+        CompetitorEvent event = aiAnalysisService.analyzeChange(detectedChangeId, true);
         return getEvent(event.getId());
     }
 

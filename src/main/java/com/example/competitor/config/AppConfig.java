@@ -8,8 +8,6 @@ import org.springframework.context.annotation.Configuration;
         JwtProperties.class,
         CorsProperties.class,
         FirecrawlProperties.class,
-        GeminiProperties.class,
-        AiProperties.class,
         OpenAiProperties.class,
         MailProperties.class,
         RateLimitProperties.class

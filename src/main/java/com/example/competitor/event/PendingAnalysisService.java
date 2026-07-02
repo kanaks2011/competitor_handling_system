@@ -17,14 +17,14 @@ public class PendingAnalysisService {
     private static final Logger log = LoggerFactory.getLogger(PendingAnalysisService.class);
 
     private final DetectedChangeRepository detectedChangeRepository;
-    private final GeminiAnalysisService geminiAnalysisService;
+    private final AiAnalysisService aiAnalysisService;
 
     public PendingAnalysisService(
             DetectedChangeRepository detectedChangeRepository,
-            GeminiAnalysisService geminiAnalysisService
+            AiAnalysisService aiAnalysisService
     ) {
         this.detectedChangeRepository = detectedChangeRepository;
-        this.geminiAnalysisService = geminiAnalysisService;
+        this.aiAnalysisService = aiAnalysisService;
     }
 
     @Async
@@ -51,7 +51,7 @@ public class PendingAnalysisService {
                 if (i > 0) {
                     Thread.sleep(1_500);
                 }
-                geminiAnalysisService.analyzeChange(change.getId());
+                aiAnalysisService.analyzeChange(change.getId());
             } catch (InterruptedException ex) {
                 Thread.currentThread().interrupt();
                 log.warn("Pending analysis interrupted after change {}", change.getId());

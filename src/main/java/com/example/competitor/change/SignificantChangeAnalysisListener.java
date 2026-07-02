@@ -1,6 +1,6 @@
 package com.example.competitor.change;
 
-import com.example.competitor.event.GeminiAnalysisService;
+import com.example.competitor.event.AiAnalysisService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Async;
@@ -13,10 +13,10 @@ public class SignificantChangeAnalysisListener {
 
     private static final Logger log = LoggerFactory.getLogger(SignificantChangeAnalysisListener.class);
 
-    private final GeminiAnalysisService geminiAnalysisService;
+    private final AiAnalysisService aiAnalysisService;
 
-    public SignificantChangeAnalysisListener(GeminiAnalysisService geminiAnalysisService) {
-        this.geminiAnalysisService = geminiAnalysisService;
+    public SignificantChangeAnalysisListener(AiAnalysisService aiAnalysisService) {
+        this.aiAnalysisService = aiAnalysisService;
     }
 
     @Async
@@ -24,7 +24,7 @@ public class SignificantChangeAnalysisListener {
     public void onSignificantChange(SignificantChangeDetectedEvent event) {
         try {
             log.info("Auto-analyzing significant change {}", event.detectedChangeId());
-            geminiAnalysisService.analyzeChange(event.detectedChangeId());
+            aiAnalysisService.analyzeChange(event.detectedChangeId());
         } catch (Exception ex) {
             log.error("AI analysis failed for change {}", event.detectedChangeId(), ex);
         }
