@@ -9,11 +9,13 @@ import com.example.competitor.exception.NotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.Optional;
 
 @Service
 public class AiAnalysisService {
@@ -51,10 +53,12 @@ public class AiAnalysisService {
             throw new IllegalArgumentException("AI analysis is only available for significant changes");
         }
 
-        CompetitorEvent event = competitorEventRepository.findByDetectedChangeId(detectedChangeId)
-                .orElseGet(() -> createPendingEvent(change));
+        CompetitorEvent event = findOrCreateEvent(change);
 
-        if (event.getAnalysisStatus() == AnalysisStatus.DONE && !force) {
+        if (!force && (event.getAnalysisStatus() == AnalysisStatus.DONE
+                || event.getAnalysisStatus() == AnalysisStatus.PENDING)) {
+            log.debug("Skipping AI analysis for change {}; event {} is {}",
+                    detectedChangeId, event.getId(), event.getAnalysisStatus());
             return event;
         }
 
@@ -91,6 +95,26 @@ public class AiAnalysisService {
         }
     }
 
+    private CompetitorEvent findOrCreateEvent(DetectedChange change) {
+        Optional<CompetitorEvent> existing = competitorEventRepository.findByDetectedChangeId(change.getId());
+        if (existing.isPresent()) {
+            return existing.get();
+        }
+
+        try {
+            return createPendingEvent(change);
+        } catch (DataIntegrityViolationException ex) {
+            for (int attempt = 0; attempt < 10; attempt++) {
+                Optional<CompetitorEvent> raced = competitorEventRepository.findByDetectedChangeId(change.getId());
+                if (raced.isPresent()) {
+                    return raced.get();
+                }
+                sleepBriefly();
+            }
+            throw ex;
+        }
+    }
+
     private CompetitorEvent createPendingEvent(DetectedChange change) {
         CompetitorEvent event = new CompetitorEvent();
         event.setDetectedChange(change);
@@ -98,6 +122,15 @@ public class AiAnalysisService {
         event.setCompetitorSource(change.getCompetitorSource());
         event.setAnalysisStatus(AnalysisStatus.PENDING);
         return competitorEventRepository.save(event);
+    }
+
+    private static void sleepBriefly() {
+        try {
+            Thread.sleep(300);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Interrupted while waiting for concurrent analysis", ex);
+        }
     }
 
     private String buildPrompt(DetectedChange change) {

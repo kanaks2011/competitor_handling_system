@@ -4,15 +4,11 @@ import com.example.competitor.ai.AiAnalysisResult;
 import com.example.competitor.ai.AiClient;
 import com.example.competitor.ai.AiException;
 import com.example.competitor.ai.AiResponseGenerationResult;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.openai.OpenAiChatModel;
+import org.springframework.ai.openai.OpenAiChatOptions;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatusCode;
-import org.springframework.web.client.RestClient;
-
-import java.util.List;
-import java.util.Map;
 
 public class OpenAiClient implements AiClient {
 
@@ -20,13 +16,11 @@ public class OpenAiClient implements AiClient {
     private static final int MAX_RATE_LIMIT_ATTEMPTS = 4;
     private static final long RATE_LIMIT_BACKOFF_MS = 2_000;
 
-    private final RestClient restClient;
-    private final String model;
+    private final ChatClient chatClient;
     private final JsonMapper jsonMapper;
 
-    public OpenAiClient(RestClient openAiRestClient, String model, JsonMapper jsonMapper) {
-        this.restClient = openAiRestClient;
-        this.model = model;
+    public OpenAiClient(ChatClient.Builder chatClientBuilder, JsonMapper jsonMapper) {
+        this.chatClient = chatClientBuilder.build();
         this.jsonMapper = jsonMapper;
     }
 
@@ -105,38 +99,31 @@ public class OpenAiClient implements AiClient {
     }
 
     private String callChatCompletions(String prompt, double temperature) {
-        Map<String, Object> body = Map.of(
-                "model", model,
-                "messages", List.of(
-                        Map.of("role", "user", "content", prompt)
-                ),
-                "response_format", Map.of("type", "json_object"),
-                "temperature", temperature
-        );
-
-        OpenAiChatResponse response = restClient.post()
-                .uri("/chat/completions")
-                .body(body)
-                .retrieve()
-                .onStatus(HttpStatusCode::isError, (req, res) -> {
-                    throw new AiException("OpenAI request failed with status " + res.getStatusCode());
-                })
-                .body(OpenAiChatResponse.class);
-
-        if (response == null) {
-            throw new AiException("Empty response from OpenAI");
+        try {
+            String content = chatClient
+                    .prompt()
+                    .user(prompt)
+                    .options(OpenAiChatOptions.builder()
+                            .temperature(temperature)
+                            .responseFormat(OpenAiChatModel.ResponseFormat.builder()
+                                    .type(OpenAiChatModel.ResponseFormat.Type.JSON_OBJECT)
+                                    .build()))
+                    .call()
+                    .content();
+            if (content == null || content.isBlank()) {
+                throw new AiException("OpenAI returned empty text");
+            }
+            return content;
+        } catch (AiException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new AiException("OpenAI request failed: " + ex.getMessage());
         }
-
-        String text = extractText(response);
-        if (text == null || text.isBlank()) {
-            throw new AiException("OpenAI returned empty text");
-        }
-        return text;
     }
 
     private static boolean isRetryableRateLimit(AiException ex) {
         String message = ex.getMessage();
-        return message != null && message.contains("429");
+        return message != null && (message.contains("429") || message.toLowerCase().contains("rate"));
     }
 
     private static void sleepBeforeRetry(int attempt) {
@@ -155,17 +142,6 @@ public class OpenAiClient implements AiClient {
             return text.substring(start, end + 1);
         }
         return text;
-    }
-
-    private static String extractText(OpenAiChatResponse response) {
-        if (response.choices() == null || response.choices().isEmpty()) {
-            return null;
-        }
-        OpenAiChoice choice = response.choices().get(0);
-        if (choice.message() == null) {
-            return null;
-        }
-        return choice.message().content();
     }
 
     private static String stripCodeFence(String text) {
@@ -189,23 +165,5 @@ public class OpenAiClient implements AiClient {
     @FunctionalInterface
     private interface JsonParser<T> {
         T parse(JsonNode root, String rawText);
-    }
-
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public record OpenAiChatResponse(
-            List<OpenAiChoice> choices
-    ) {
-    }
-
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public record OpenAiChoice(
-            OpenAiMessage message
-    ) {
-    }
-
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public record OpenAiMessage(
-            String content
-    ) {
     }
 }
